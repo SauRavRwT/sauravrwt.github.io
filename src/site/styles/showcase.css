@@ -677,6 +677,7 @@
   width: 76%;
   height: 76%;
   object-fit: contain;
+  border-radius: 25%;
 }
 
 .stop-title {

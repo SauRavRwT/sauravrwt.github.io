@@ -529,6 +529,7 @@
   width: 74%;
   height: 74%;
   object-fit: contain;
+  border-radius: 25%;
 }
 
 .xp-title {
@@ -648,6 +649,7 @@
   width: 78%;
   height: 78%;
   object-fit: contain;
+  border-radius: 25%;
 }
 
 .degree-grade {
@@ -720,7 +722,7 @@
   width: 78%;
   height: 78%;
   object-fit: contain;
-  border-radius: 25% !important;
+  border-radius: 25%;
 }
 
 .cert h3 {
