@@ -1,16 +1,19 @@
-/* nav */
-.nav-progress {
+/* skip link: hidden until a keyboard user tabs onto it */
+.skip-link {
   position: fixed;
-  top: 10px;
-  left: 10px;
-  z-index: 300;
-  padding: 1px 16px;
+  top: 12px;
+  left: 12px;
+  z-index: 600;
+  padding: 10px 18px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--on-accent) !important;
+  font-weight: 500;
   transform: translateY(-200%);
+  transition: transform 0.3s var(--ease);
 }
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:focus-visible {
   transform: none;
 }
 
@@ -44,8 +47,7 @@
   padding: 0 10px 0 12px;
   border: 1px solid transparent;
   border-radius: 999px;
-  transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease),
-    backdrop-filter 0.4s;
+  transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease);
 }
 
 .nav.is-scrolled .nav-inner {
@@ -73,13 +75,15 @@
   color: var(--bg);
   font: 600 13px/1 var(--mono);
   letter-spacing: 0;
-  transition: transform 0.6s var(--ease), background-color 0.3s;
+  transition: transform 0.6s var(--ease), background-color 0.3s, color 0.3s;
 }
 
-.nav-logo:hover .nav-mark {
-  transform: rotate(-360deg);
-  background: var(--accent);
-  color: var(--on-accent);
+@media (hover: hover) {
+  .nav-logo:hover .nav-mark {
+    transform: rotate(-360deg);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
 }
 
 .nav-links {
@@ -130,11 +134,20 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
-  transition: background-color 0.25s;
+  transition: background-color 0.25s, border-color 0.25s,
+    transform 0.2s var(--ease);
 }
 
-.nav-icon-btn:hover {
-  background: var(--bg-3);
+@media (hover: hover) {
+  .nav-icon-btn:hover {
+    background: var(--bg-3);
+    border-color: var(--muted);
+  }
+}
+
+.nav-icon-btn:active,
+.socials a:active {
+  transform: scale(0.92);
 }
 
 .nav-burger {
@@ -181,13 +194,34 @@
   z-index: 90;
   background: var(--bg);
   display: flex;
-  align-items: flex-end;
-  padding: 120px var(--gutter) 48px;
+  flex-direction: column;
+  padding: 120px var(--gutter) max(48px, env(safe-area-inset-bottom));
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
+/* margin-top:auto (not justify-content:flex-end) keeps the links bottom-
+   aligned but still scrollable when they don't fit */
 .mobile-menu nav {
   width: 100%;
+  margin-top: auto;
+}
+
+/* Phones held sideways: two columns so every link fits without scrolling */
+@media (max-height: 500px) and (orientation: landscape) {
+  .mobile-menu {
+    padding-top: 96px;
+    padding-bottom: 24px;
+  }
+  .mobile-menu nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+  }
+  .mobile-link {
+    font-size: 26px;
+    padding: 8px 0;
+  }
 }
 
 .mobile-link {
@@ -196,10 +230,39 @@
   gap: 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
-  font-size: clamp(34px, 9vw, 56px);
+  /* scales with height too, so all 7 links fit on short / landscape phones */
+  font-size: clamp(28px, min(9vw, 6.4svh), 56px);
   font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1.1;
+  transition: color 0.25s, transform 0.4s var(--ease);
+}
+
+.mobile-link::after {
+  content: "→";
+  margin-left: auto;
+  font-size: 0.5em;
+  color: var(--faint);
+  transition: transform 0.4s var(--ease), color 0.25s;
+}
+
+.mobile-link:active {
+  transform: translateX(6px);
+}
+
+.mobile-link:active::after,
+.mobile-link.is-active::after {
+  color: var(--accent-text);
+}
+
+@media (hover: hover) {
+  .mobile-link:hover {
+    transform: translateX(6px);
+  }
+  .mobile-link:hover::after {
+    color: var(--accent-text);
+    transform: translateX(-4px);
+  }
 }
 
 .mobile-link .mono {
@@ -312,6 +375,7 @@
   font-size: clamp(20px, 3vw, 34px);
   letter-spacing: -0.02em;
   word-break: break-all;
+  padding: 8px 0; /* comfortable tap target */
 }
 
 .footer-grid {
@@ -346,8 +410,13 @@
   transition: color 0.2s;
 }
 
-.site .footer-nav a:hover {
+.site .footer-nav a:hover,
+.site .footer-nav a:focus-visible {
   color: var(--text);
+}
+
+.footer-nav a {
+  padding: 6px 0; /* taller tap target, same visual rhythm */
 }
 
 .footer-right {
@@ -379,19 +448,38 @@
     transform 0.3s var(--ease);
 }
 
-.site .socials a:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .site .socials a:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
 }
 
-@media (max-width: 860px) {
+/* Tablets: name + nav side by side, socials full width underneath */
+@media (max-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-right {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 640px) {
   .footer-grid {
     grid-template-columns: 1fr;
   }
   .footer-right {
+    flex-direction: column;
     align-items: flex-start;
-    text-align: left;
   }
 }

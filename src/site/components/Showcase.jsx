@@ -28,6 +28,9 @@ export function VelocityMarquee({
   const x = useMotionValue(0);
   const half = useRef(0);
   const trackRef = useRef(null);
+  const boxRef = useRef(null);
+  // no point animating (or skewing) a marquee nobody can see
+  const visible = useInView(boxRef, { margin: "100px 0px" });
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), {
     damping: 50,
@@ -48,9 +51,11 @@ export function VelocityMarquee({
   }, []);
 
   useAnimationFrame((_, delta) => {
-    if (reduce || !half.current) return;
+    if (reduce || !visible || !half.current) return;
     const dir = reverse ? 1 : -1;
-    let next = x.get() + dir * baseSpeed * boost.get() * (delta / 1000);
+    // clamp delta so a backgrounded tab doesn't jump on return
+    const dt = Math.min(delta, 64) / 1000;
+    let next = x.get() + dir * baseSpeed * boost.get() * dt;
     if (next <= -half.current) next += half.current;
     if (next > 0) next -= half.current;
     x.set(next);
@@ -59,6 +64,7 @@ export function VelocityMarquee({
   const loop = [...items, ...items];
   return (
     <div
+      ref={boxRef}
       className={`marquee${outlined ? " is-outlined" : ""}`}
       aria-hidden="true"
     >
@@ -189,11 +195,21 @@ function JourneyHorizontal({ events, children }) {
   const outer = useRef(null);
   const track = useRef(null);
   const [distance, setDistance] = useState(0);
+  const [railY, setRailY] = useState(null);
 
   useLayoutEffect(() => {
-    const measure = () =>
-      track.current &&
-      setDistance(Math.max(0, track.current.scrollWidth - window.innerWidth));
+    const measure = () => {
+      const el = track.current;
+      if (!el) return;
+      setDistance(Math.max(0, el.scrollWidth - window.innerWidth));
+      // run the rail through the centre of the stop dots
+      const dot = el.querySelector(".stop-dot");
+      if (dot) {
+        const t = el.getBoundingClientRect();
+        const d = dot.getBoundingClientRect();
+        setRailY(Math.round(d.top - t.top + d.height / 2));
+      }
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(track.current);
@@ -225,10 +241,14 @@ function JourneyHorizontal({ events, children }) {
     >
       <div className="journey-h-sticky">
         <div className="wrap journey-h-head">{children}</div>
-        <div className="journey-h-rail" aria-hidden="true">
-          <motion.span style={{ width: fill }} />
-        </div>
-        <motion.ol ref={track} className="journey-h-track" style={{ x }}>
+        <motion.ol
+          ref={track}
+          className="journey-h-track"
+          style={{ x, "--rail-y": railY == null ? undefined : `${railY}px` }}
+        >
+          <li className="journey-h-rail" aria-hidden="true">
+            <motion.span style={{ width: fill }} />
+          </li>
           {events.map((e, i) => (
             <Stop key={`${e.title}-${i}`} event={e} i={i} />
           ))}

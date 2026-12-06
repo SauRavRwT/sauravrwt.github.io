@@ -45,6 +45,23 @@ html body {
   box-sizing: border-box;
 }
 
+/* No grey flash on tap: buttons give their own press feedback below */
+.site {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Even line lengths in headings, no lonely last words in paragraphs */
+.site h1,
+.site h2,
+.site h3 {
+  text-wrap: balance;
+}
+
+.site p,
+.site li {
+  text-wrap: pretty;
+}
+
 .site a {
   color: inherit;
   text-decoration: none;
@@ -94,6 +111,11 @@ html body {
 
 main.site-main {
   min-height: 70vh;
+}
+
+/* focus lands here from the skip link; no ring around the whole page */
+.site main.site-main:focus {
+  outline: none;
 }
 
 .serif {
@@ -193,7 +215,9 @@ main.site-main {
   cursor: pointer;
   overflow: hidden;
   isolation: isolate;
-  transition: color 0.35s var(--ease), border-color 0.35s var(--ease);
+  white-space: nowrap;
+  transition: color 0.35s var(--ease), border-color 0.35s var(--ease),
+    transform 0.2s var(--ease);
 }
 
 .btn::before {
@@ -202,19 +226,42 @@ main.site-main {
   inset: 0;
   z-index: -1;
   background: var(--text);
+  border-radius: inherit;
   transform: translateY(101%);
   transition: transform 0.45s var(--ease);
 }
 
-.btn:hover::before,
 .btn:focus-visible::before {
   transform: translateY(0);
 }
 
-.site .btn:hover,
 .site .btn:focus-visible {
   color: var(--bg);
   border-color: var(--text);
+}
+
+/* Hover fills only where there is a real pointer; on touch screens they
+   would stay stuck "on" after a tap. */
+@media (hover: hover) {
+  .btn:hover::before {
+    transform: translateY(0);
+  }
+  .site .btn:hover {
+    color: var(--bg);
+    border-color: var(--text);
+  }
+}
+
+/* Tactile press feedback, mouse and touch alike */
+.btn:active,
+.filter button:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .site .btn {
@@ -238,8 +285,10 @@ main.site-main {
   transition: transform 0.35s var(--ease);
 }
 
-.btn:hover .arrow {
-  transform: translate(3px, -3px);
+@media (hover: hover) {
+  .btn:hover .arrow {
+    transform: translate(3px, -3px);
+  }
 }
 
 .chip {
@@ -278,14 +327,17 @@ main.site-main {
   color: var(--muted);
   font: 500 14px/1 var(--sans);
   cursor: pointer;
-  transition: color 0.25s, border-color 0.25s;
+  transition: color 0.25s, border-color 0.25s, transform 0.2s var(--ease);
 }
 
-.filter button:hover {
-  color: var(--text);
+@media (hover: hover) {
+  .filter button:hover {
+    color: var(--text);
+    border-color: var(--muted);
+  }
 }
 
-.filter button[aria-pressed="true"] {
+.site .filter button[aria-pressed="true"] {
   color: var(--on-accent);
   border-color: var(--accent);
 }
@@ -312,6 +364,8 @@ main.site-main {
   border-radius: var(--radius);
   background: var(--bg-2);
   overflow: hidden;
+  /* faint top-edge highlight gives cards a bit of depth in both themes */
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 /* spotlight that follows the cursor (set --mx/--my from JS) */
@@ -329,8 +383,10 @@ main.site-main {
   );
 }
 
-.spot:hover::after {
-  opacity: 1;
+@media (hover: hover) {
+  .spot:hover::after {
+    opacity: 1;
+  }
 }
 
 .browser {
@@ -420,7 +476,8 @@ main.site-main {
   transition: background-size 0.4s var(--ease);
 }
 
-.underline-link:hover {
+.underline-link:hover,
+.underline-link:focus-visible {
   background-size: 100% 1px;
 }
 
@@ -436,6 +493,12 @@ main.site-main {
 @media (prefers-reduced-motion: reduce) {
   .pulse-dot::after {
     animation: none;
+  }
+  /* keep colour feedback, drop movement */
+  .site *,
+  .site *::before,
+  .site *::after {
+    transition-property: color, background-color, border-color, opacity !important;
   }
 }
 

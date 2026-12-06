@@ -93,12 +93,28 @@
   transition: transform 0.5s var(--ease);
 }
 
-.site .stat:hover {
+@media (hover: hover) {
+  .site .stat:hover {
+    color: var(--on-accent);
+  }
+  .stat:hover::before {
+    transform: scaleY(1);
+  }
+  .stat:hover .stat-note {
+    color: inherit;
+  }
+}
+
+.site .stat:active {
   color: var(--on-accent);
 }
 
-.stat:hover::before {
+.stat:active::before {
   transform: scaleY(1);
+}
+
+.stat {
+  transition: color 0.3s;
 }
 
 .stat-value {
@@ -115,13 +131,10 @@
 }
 
 .stat-note {
-  margin-top: 28px;
+  margin-top: auto;
+  padding-top: 28px;
   color: var(--muted);
   transition: color 0.3s;
-}
-
-.stat:hover .stat-note {
-  color: inherit;
 }
 
 @media (max-width: 760px) {
@@ -151,7 +164,8 @@
   gap: clamp(24px, 4vw, 56px);
   padding: clamp(22px, 3.4vw, 48px);
   min-height: min(78vh, 680px);
-  box-shadow: 0 -20px 60px -30px rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent),
+    0 -20px 60px -30px rgba(0, 0, 0, 0.35);
 }
 
 .work-info,
@@ -231,8 +245,10 @@
   transition: transform 0.8s var(--ease);
 }
 
-.work-card:hover .work-shot {
-  transform: perspective(1400px) rotateY(0) rotateX(0) scale(1.02);
+@media (hover: hover) {
+  .work-card:hover .work-shot {
+    transform: perspective(1400px) rotateY(0) rotateX(0) scale(1.02);
+  }
 }
 
 .work-paper {
@@ -317,6 +333,13 @@
   .work-shot {
     transform: none;
   }
+  /* full-width screenshots get very tall on tablets: crop to a wider frame */
+  .work-shot img {
+    aspect-ratio: 16 / 9;
+  }
+  .work-paper {
+    aspect-ratio: auto;
+  }
 }
 
 .demo-backdrop {
@@ -354,14 +377,41 @@
 }
 
 .demo-close {
-  width: 30px;
-  height: 30px;
+  flex: none;
+  width: 34px;
+  height: 34px;
   margin-left: 8px;
   border-radius: 50%;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--text);
   cursor: pointer;
+  transition: background-color 0.25s, transform 0.2s var(--ease);
+}
+
+.demo-close:hover {
+  background: var(--bg-2);
+}
+
+.demo-close:active {
+  transform: scale(0.9);
+}
+
+/* Phones: the demo fills the screen, which is what you want for an app */
+@media (max-width: 600px) {
+  .demo-backdrop {
+    padding: 0;
+    place-items: stretch;
+  }
+  .demo-window {
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+  .demo-window .browser-bar {
+    padding-top: env(safe-area-inset-top);
+    height: calc(52px + env(safe-area-inset-top));
+  }
 }
 
 .demo-frame {
@@ -494,8 +544,22 @@
   -webkit-user-drag: none;
 }
 
-.gallery-shot:hover img {
-  transform: scale(1.06);
+@media (hover: hover) {
+  .gallery-shot:hover img {
+    transform: scale(1.06);
+  }
+}
+
+.gallery-shot {
+  transition: border-color 0.3s, transform 0.2s var(--ease);
+}
+
+.gallery-shot:hover {
+  border-color: var(--muted);
+}
+
+.gallery-shot:active {
+  transform: scale(0.98);
 }
 
 .gallery-play {
@@ -567,22 +631,28 @@
   gap: clamp(28px, 5vh, 56px);
 }
 
+/* The rail lives inside the moving track, so it always runs exactly through
+   the stop dots (JS measures --rail-y). Its fill grows with scroll progress
+   while the track slides left, so the lit edge sweeps across the screen. */
 .journey-h-rail {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(50% + 70px);
+  top: var(--rail-y, 50%);
   height: 1px;
   background: var(--line);
+  pointer-events: none;
 }
 
 .journey-h-rail span {
   display: block;
   height: 100%;
   background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
 
 .journey-h-track {
+  position: relative;
   display: flex;
   gap: 28px;
   width: max-content;
@@ -611,11 +681,6 @@
   transition: color 0.4s var(--ease), -webkit-text-stroke-color 0.4s;
 }
 
-.stop-link:hover .stop-year {
-  color: var(--accent-text);
-  -webkit-text-stroke-color: var(--accent-text);
-}
-
 .stop-dot {
   position: relative;
   display: grid;
@@ -627,6 +692,8 @@
   border: 2px solid var(--accent);
   background: var(--bg);
   z-index: 1;
+  transition: background-color 0.3s, transform 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
 }
 
 .stop-card {
@@ -638,8 +705,23 @@
   transition: transform 0.5s var(--ease), border-color 0.3s;
 }
 
-.stop-link:hover .stop-card {
-  transform: translateY(-6px);
+@media (hover: hover) {
+  .stop-link:hover .stop-year {
+    color: var(--accent-text);
+    -webkit-text-stroke-color: var(--accent-text);
+  }
+  .stop-link:hover .stop-dot {
+    background: var(--accent);
+    transform: scale(1.25);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .stop-link:hover .stop-card {
+    transform: translateY(-6px);
+    border-color: var(--muted);
+  }
+}
+
+.stop-link:active .stop-card {
   border-color: var(--muted);
 }
 
@@ -739,6 +821,31 @@
 
 .journey-v .stop-card {
   margin-top: 12px;
+  min-height: 0;
+}
+
+/* Tablets and up (and desktop visitors with reduced motion): year in its own
+   column beside the card, so the timeline doesn't waste the width */
+@media (min-width: 700px) {
+  .journey-v-list {
+    gap: 20px;
+  }
+  .journey-v .stop-link {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .journey-v .stop-year {
+    font-size: 52px;
+    padding-top: 14px;
+  }
+  .journey-v .stop-dot {
+    top: 30px;
+  }
+  .journey-v .stop-card {
+    margin-top: 0;
+  }
 }
 
 /* Short laptop screens: tighter case-study cards so they fit while pinned */

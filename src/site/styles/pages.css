@@ -23,8 +23,10 @@
 }
 
 .hero-name {
-  /* scales with width AND height, so short laptop screens still fit */
-  font-size: clamp(64px, min(17.5vw, 27svh), 270px);
+  /* Scales with width AND height, so short laptop screens still fit.
+     The name is ~5.4em wide: 16.5vw / 220px keep it on one line inside the
+     content column at every width above phone size. */
+  font-size: clamp(64px, min(16.5vw, 27svh), 220px);
   line-height: 0.86;
   letter-spacing: -0.065em;
   font-weight: 600;
@@ -47,6 +49,7 @@
 
 .hero-lede {
   font-size: clamp(20px, min(2.4vw, 4.2svh), 34px);
+  text-wrap: balance;
   line-height: 1.25;
   letter-spacing: -0.02em;
   max-width: 24ch;
@@ -72,11 +75,19 @@
   border-radius: 999px;
   background: var(--glass);
   font-size: 15px;
-  transition: border-color 0.3s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.2s var(--ease);
 }
 
-.status:hover {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .status:hover {
+    border-color: var(--muted);
+  }
+}
+
+.status:active {
+  transform: scale(0.98);
 }
 
 .status strong {
@@ -124,17 +135,35 @@
 }
 
 @media (max-width: 860px) {
-  .hero {
-    align-items: center;
-  }
   .hero-bottom {
     grid-template-columns: 1fr;
+    gap: 32px;
   }
   .hero-side {
     align-items: flex-start;
   }
   .scroll-cue {
     display: none;
+  }
+}
+
+/* Tablets in portrait: bigger lede so it holds its own under the huge name,
+   and the content sits in the lower part of the tall screen like on desktop */
+@media (min-width: 601px) and (max-width: 860px) {
+  .hero {
+    min-height: min(100svh, 980px);
+  }
+  .hero-lede {
+    font-size: clamp(22px, min(3.4vw, 4.2svh), 30px);
+    max-width: 22ch;
+  }
+}
+
+/* Phones in portrait: centre the content on the screen */
+@media (max-width: 600px) {
+  .hero {
+    align-items: center;
+    padding-bottom: 48px;
   }
 }
 
@@ -223,11 +252,14 @@
   border-radius: 12px;
   background: var(--bg-3);
   font-size: 20px;
-  transition: transform 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), background-color 0.3s;
 }
 
-.cap-tools li:hover {
-  transform: translateY(-4px) rotate(-6deg);
+@media (hover: hover) {
+  .cap-tools li:hover {
+    transform: translateY(-4px) rotate(-6deg);
+    background: var(--line);
+  }
 }
 
 .cap-tools svg {
@@ -235,7 +267,17 @@
   height: 20px;
 }
 
+/* Tablets: two cards side by side, the third spans the full row */
 @media (max-width: 960px) {
+  .caps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .caps > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
   .caps {
     grid-template-columns: 1fr;
   }
@@ -272,7 +314,7 @@
   transition: transform 0.45s var(--ease);
 }
 
-.post-row:hover::before {
+.post-row:active::before {
   transform: scaleY(1);
 }
 
@@ -281,8 +323,19 @@
   transition: transform 0.5s var(--ease);
 }
 
-.post-row:hover .post-row-emoji {
-  transform: scale(1.25) rotate(-10deg);
+@media (hover: hover) {
+  .post-row:hover::before {
+    transform: scaleY(1);
+  }
+  .post-row:hover .post-row-emoji {
+    transform: scale(1.25) rotate(-10deg);
+  }
+  .post-row:hover .post-row-title {
+    transform: translateX(10px);
+  }
+  .post-row:hover .post-row-arrow {
+    transform: rotate(45deg);
+  }
 }
 
 .post-row-title {
@@ -291,10 +344,6 @@
   letter-spacing: -0.03em;
   line-height: 1.15;
   transition: transform 0.45s var(--ease);
-}
-
-.post-row:hover .post-row-title {
-  transform: translateX(10px);
 }
 
 .post-row-meta {
@@ -306,10 +355,6 @@
   font-size: 22px;
   color: var(--accent-text);
   transition: transform 0.45s var(--ease);
-}
-
-.post-row:hover .post-row-arrow {
-  transform: rotate(45deg);
 }
 
 @media (max-width: 700px) {
@@ -373,9 +418,19 @@
   transition: transform 0.4s var(--ease), border-color 0.3s;
 }
 
-.repo:hover {
-  transform: translateY(-4px);
-  border-color: var(--muted);
+@media (hover: hover) {
+  .repo:hover {
+    transform: translateY(-4px);
+    border-color: var(--muted);
+  }
+}
+
+.repo:active,
+.blog-card:active,
+.cert:active,
+.contact-tile:active,
+.profile:active {
+  transform: scale(0.98);
 }
 
 .repo-top {
@@ -559,10 +614,23 @@
   transition: transform 0.45s var(--ease), background-color 0.3s, color 0.3s;
 }
 
-.xp-head:hover .xp-toggle {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
+@media (hover: hover) {
+  .xp-head:hover .xp-toggle {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+  .xp-head:hover .xp-title {
+    color: var(--accent-text);
+  }
+}
+
+.xp-title {
+  transition: color 0.3s;
+}
+
+.xp.is-open .xp-toggle {
+  background: var(--bg-3);
 }
 
 .xp.is-open .xp-toggle {
@@ -703,9 +771,11 @@
   transition: transform 0.45s var(--ease), border-color 0.3s;
 }
 
-.cert:hover {
-  transform: translateY(-5px) rotate(-0.6deg);
-  border-color: var(--accent-text);
+@media (hover: hover) {
+  .cert:hover {
+    transform: translateY(-5px) rotate(-0.6deg);
+    border-color: var(--accent-text);
+  }
 }
 
 .cert-logo {
@@ -764,15 +834,18 @@
   justify-content: space-between;
   gap: 12px;
   padding: 22px 24px;
+  min-width: 0;
   font-size: 20px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  transition: background-color 0.35s, color 0.35s;
+  transition: background-color 0.35s, color 0.35s, transform 0.2s var(--ease);
 }
 
-.site .profile:hover {
-  background: var(--accent);
-  color: var(--on-accent);
+@media (hover: hover) {
+  .site .profile:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
 }
 
 .profile .iconify,
@@ -806,6 +879,22 @@
   }
 }
 
+/* Phones: profile names no longer fit two to a row */
+@media (max-width: 480px) {
+  .profiles {
+    grid-template-columns: 1fr;
+  }
+  .certs {
+    gap: 10px;
+  }
+  .cert {
+    padding: 16px;
+  }
+  .cert h3 {
+    font-size: 16px;
+  }
+}
+
 /* Blog */
 .blog-featured {
   display: grid;
@@ -816,8 +905,13 @@
   transition: border-color 0.3s;
 }
 
-.blog-featured:hover {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .blog-featured:hover {
+    border-color: var(--muted);
+  }
+  .blog-featured:hover .blog-featured-emoji {
+    transform: rotate(-3deg) scale(1.02);
+  }
 }
 
 .blog-featured-emoji {
@@ -828,10 +922,6 @@
   background: var(--bg-3);
   font-size: clamp(90px, 12vw, 160px);
   transition: transform 0.6s var(--ease);
-}
-
-.blog-featured:hover .blog-featured-emoji {
-  transform: rotate(-3deg) scale(1.02);
 }
 
 .blog-featured-text {
@@ -867,18 +957,19 @@
   transition: transform 0.45s var(--ease), border-color 0.3s;
 }
 
-.blog-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--muted);
-}
-
 .blog-card-emoji {
   font-size: 40px;
   transition: transform 0.5s var(--ease);
 }
 
-.blog-card:hover .blog-card-emoji {
-  transform: scale(1.2) rotate(-10deg);
+@media (hover: hover) {
+  .blog-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--muted);
+  }
+  .blog-card:hover .blog-card-emoji {
+    transform: scale(1.2) rotate(-10deg);
+  }
 }
 
 .blog-card h3 {
@@ -1008,8 +1099,10 @@
   transition: border-color 0.3s;
 }
 
-.post-nav a:hover {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .post-nav a:hover {
+    border-color: var(--muted);
+  }
 }
 
 .post-nav a:last-child {
@@ -1045,15 +1138,18 @@
 /* Contact */
 .contact-big {
   display: inline-block;
-  margin: 10px 0 30px;
+  margin: 0 0 22px;
+  padding: 10px 0;
   font-size: clamp(24px, 6.4vw, 96px);
   font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 1;
   overflow-wrap: anywhere;
+  transition: color 0.3s;
 }
 
-.contact-big:hover {
+.contact-big:hover,
+.contact-big:focus-visible {
   color: var(--accent-text) !important;
 }
 
@@ -1071,13 +1167,19 @@
   gap: 40px;
   min-height: 200px;
   padding: 26px;
-  transition: background-color 0.4s var(--ease), color 0.4s, border-color 0.4s;
+  transition: background-color 0.4s var(--ease), color 0.4s, border-color 0.4s,
+    transform 0.2s var(--ease);
 }
 
-.site .contact-tile:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+@media (hover: hover) {
+  .site .contact-tile:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .contact-tile:hover .tile-arrow {
+    transform: rotate(45deg);
+  }
 }
 
 .contact-tile i {
@@ -1102,10 +1204,6 @@
   top: 22px;
   font-size: 22px;
   transition: transform 0.4s var(--ease);
-}
-
-.contact-tile:hover .tile-arrow {
-  transform: rotate(45deg);
 }
 
 .writer {
@@ -1135,6 +1233,27 @@
 @media (max-width: 520px) {
   .contact-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  /* compact rows on phones instead of tall empty tiles */
+  .contact-tile {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    padding: 20px 22px;
+  }
+  .contact-tile i {
+    width: 32px;
+    text-align: center;
+  }
+  .contact-tile .tile-arrow {
+    top: 50%;
+    margin-top: -12px;
+  }
+  .contact-tile strong {
+    font-size: 22px;
   }
 }
 

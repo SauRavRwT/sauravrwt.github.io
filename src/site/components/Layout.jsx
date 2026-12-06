@@ -234,12 +234,13 @@ export default function Layout({ children }) {
       <SmoothScroll />
       <ScrollMemory />
       <Intro />
-      {/* <a className="skip-link" href="#main">
+      <a className="skip-link" href="#main">
         Skip to content
-      </a> */}
+      </a>
       <Nav />
       <motion.main
         id="main"
+        tabIndex={-1}
         key={pathname}
         className="site-main"
         initial={{ opacity: 0, transform: rise("16px") }}

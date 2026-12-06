@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   AnimatePresence,
@@ -59,10 +59,27 @@ export default function Nav() {
   const { scrollY, scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 });
 
+  // Hide on the way down, show on the way up. A few pixels of slack stop
+  // trackpad jitter (and Lenis' easing tail) from flickering the bar.
+  const anchor = useRef(0);
   useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() || 0;
     setScrolled(y > 20);
-    setHidden(y > 300 && y > prev && !open);
+    if (open || y < 300) {
+      anchor.current = y;
+      setHidden(false);
+      return;
+    }
+    const delta = y - anchor.current;
+    if (delta > 8) {
+      setHidden(true);
+      anchor.current = y;
+    } else if (delta < -8) {
+      setHidden(false);
+      anchor.current = y;
+    } else if (delta > 0 === hidden) {
+      // still moving the same way: keep the reference point fresh
+      anchor.current = y;
+    }
   });
 
   useEffect(() => setOpen(false), [pathname]);
