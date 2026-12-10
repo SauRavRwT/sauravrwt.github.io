@@ -126,6 +126,20 @@ const skills = {
           },
         },
         {
+          skillName: "Rust",
+          fontAwesomeClassname: "simple-icons:rust",
+          style: {
+            color: "#000000",
+          },
+        },
+        {
+          skillName: "SAP BTP",
+          fontAwesomeClassname: "simple-icons:sap",
+          style: {
+            color: "#000000",
+          },
+        },
+        {
           skillName: "MySQL",
           fontAwesomeClassname: "simple-icons:mysql",
           style: {
@@ -631,6 +645,7 @@ const featuredProjects = [
       "Aspects & flags",
       "Charts & CSV",
     ],
+    live:"",
     code: "https://github.com/SauRavRwT/Sentiment-Analysis",
   },
   {
@@ -661,13 +676,39 @@ const featuredProjects = [
       "Mt-marian",
     ],
     image: "chitchat.webp",
-    live: "https://sauravrwt.github.io/chitchat/",
+    live: "",
     code: "https://github.com/SauRavRwT/chitchat",
   },
 ];
 
 // Smaller things I've shipped — all live on GitHub Pages.
 const moreWork = [
+  {
+    name: "kairo",
+    description: "A notch and a dock for Windows.",
+    stack: [
+      "Rust",
+      "Win32 API",
+      "TypeScript",
+      "React",
+      "javascript",
+      "powershell",
+      "html",
+      "css",
+    ],
+    image: "kairo.webp",
+    release: "https://github.com/SauRavRwT/kairo/releases/tag/v1.9.1",
+    code: "https://github.com/SauRavRwT/kairo",
+  },
+  {
+    name: "vinco",
+    description:
+      "A Windows 11 desktop utility (Rust + Tauri 2 + React/TypeScript)",
+    stack: ["Rust", "Tauri 2", "React", "TypeScript"],
+    image: "vinco.webp",
+    release: "https://github.com/SauRavRwT/vinco/releases/",
+    code: "https://github.com/SauRavRwT/vinco",
+  },
   {
     name: "LinkedOut",
     description:
@@ -687,29 +728,13 @@ const moreWork = [
     code: "https://github.com/SauRavRwT/Wallpaper-App",
   },
   {
-    name: "VisData",
-    description: "Drop in an Excel, CSV or JSON file and visualise it.",
-    stack: ["JavaScript"],
-    image: "visdata.webp",
-    live: "https://sauravrwt.github.io/visdata/",
-    code: "https://github.com/SauRavRwT/visdata",
-  },
-  {
     name: "GenAiChatbot",
     description:
       "A intelligent chatbot designed to provide mental health support, analyze medical reports, and connect users with professional help.",
     stack: ["Python", "LLAMA 3.3", "LangChain", "Groq"],
     image: "genaichatbot.webp",
-    live: "https://sauravrwt.github.io/GenAiChatBot/",
+    live: "",
     code: "https://github.com/SauRavRwT/GenAiChatBot",
-  },
-  {
-    name: "Songeet",
-    description: "A simple, elegant online music player.",
-    stack: ["HTML", "CSS", "JavaScript"],
-    image: "songeet.webp",
-    live: "https://sauravrwt.github.io/Songeet/",
-    code: "https://github.com/SauRavRwT/Songeet",
   },
 ];
 

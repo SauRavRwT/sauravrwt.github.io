@@ -369,6 +369,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 20px 28px;
+  margin-top: 12px;
 }
 
 .footer-email {

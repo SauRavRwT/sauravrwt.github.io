@@ -91,7 +91,7 @@ export const themes = {
   ),
 };
 
-export const chosenTheme = themes.ocean;
+export const chosenTheme = themes.lime;
 
 // "dark" or "light" — what a first-time visitor sees.
 export const defaultMode = "dark";

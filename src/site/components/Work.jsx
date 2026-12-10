@@ -15,7 +15,7 @@ const EASE = [0.22, 1, 0.36, 1];
 export function LiveDemo({ project, onClose }) {
   const [loaded, setLoaded] = useState(false);
   const status = useLiveStatus(project?.live);
-  const down = status === "down";
+  const down = !project?.live || status === "down";
 
   useEffect(() => {
     if (!project) return undefined;
@@ -54,7 +54,12 @@ export function LiveDemo({ project, onClose }) {
               <i />
               <i />
               <i />
-              <span>{project.live.replace(/^https?:\/\//, "")}</span>
+              <span>
+                {(project.live || project.code || "").replace(
+                  /^https?:\/\//,
+                  ""
+                )}
+              </span>
               {!down && (
                 <a
                   className="demo-open"
@@ -129,7 +134,10 @@ function Visual({ project }) {
           <i />
           <i />
           <span>
-            {(project.live || project.code).replace(/^https?:\/\//, "")}
+            {(project.live || project.code || project.release).replace(
+              /^https?:\/\//,
+              ""
+            )}
           </span>
         </div>
         <img
@@ -178,7 +186,8 @@ function Visual({ project }) {
 }
 
 export function ProjectCard({ project, index, total, onDemo }) {
-  const down = useLiveStatus(project.live) === "down";
+  const status = useLiveStatus(project.live);
+  const down = project.live && status === "down";
   return (
     <article className="work-card card spot" onPointerMove={spotlight}>
       <div className="work-info">
@@ -206,7 +215,17 @@ export function ProjectCard({ project, index, total, onDemo }) {
           ))}
         </div>
         <div className="work-actions">
-          {project.live && down && (
+          {!project.live && project.release && (
+            <a
+              className="btn btn-primary btn-sm"
+              href={project.release}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get the release <span className="arrow">↗</span>
+            </a>
+          )}
+          {((project.live && down) || (!project.live && !project.release)) && (
             <span
               className="btn btn-sm is-offline"
               title="Project is not live yet."
@@ -328,8 +347,34 @@ export function ProjectStack({ projects }) {
   );
 }
 
-function GalleryShot({ item, onOpen }) {
-  const down = useLiveStatus(item.live) === "down";
+function GalleryShot({ item, onOpen, dragging }) {
+  const status = useLiveStatus(item.live);
+
+  // No live demo but a published release: link straight to the release page
+  // (GitHub won't load inside an iframe).
+  if (!item.live && item.release) {
+    return (
+      <a
+        className="gallery-shot"
+        href={item.release}
+        target="_blank"
+        rel="noopener noreferrer"
+        draggable="false"
+        onClick={(e) => dragging.current && e.preventDefault()}
+        aria-label={`Open ${item.name} release page`}
+      >
+        <img
+          src={assetImage(`work/${item.image}`)}
+          alt=""
+          loading="lazy"
+          draggable="false"
+        />
+        <span className="gallery-play mono">↓ Get the release ↗</span>
+      </a>
+    );
+  }
+
+  const down = !item.live || status === "down";
   return (
     <button
       type="button"
@@ -399,7 +444,8 @@ export function Gallery({ items }) {
             >
               <GalleryShot
                 item={item}
-                onOpen={() => !dragging.current && setDemo(item)}
+                dragging={dragging}
+                onOpen={() => item.live && !dragging.current && setDemo(item)}
               />
               <div className="gallery-text">
                 <div className="gallery-head">
